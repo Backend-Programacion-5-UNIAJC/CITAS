@@ -1,11 +1,22 @@
 import * as instructorRepository from '../repositories/instructor.repository';
+import { AppError } from '../errors/app-error';
 
 export async function listInstructors() {
   return instructorRepository.findAll();
 }
 
 export async function findInstructorById(id: number) {
-  return instructorRepository.findById(id);
+  const instructor = await instructorRepository.findById(id);
+
+  if (!instructor) {
+    throw new AppError(
+      404,
+      'Instructor no encontrado',
+      'INSTRUCTOR_NOT_FOUND'
+    );
+  }
+
+  return instructor;
 }
 
 export async function createInstructor(data: {
@@ -19,9 +30,28 @@ export async function updateInstructor(
   id: number,
   data: { name?: string; email?: string }
 ) {
-  return instructorRepository.update(id, data);
-}
+  const instructor = await instructorRepository.update(id, data);
 
+  if (!instructor) {
+    throw new AppError(
+      404,
+      'Instructor no encontrado',
+      'INSTRUCTOR_NOT_FOUND'
+    );
+  }
+
+  return instructor;
+}
 export async function deleteInstructor(id: number) {
-  return instructorRepository.remove(id);
+  const deleted = await instructorRepository.remove(id);
+
+  if (!deleted) {
+    throw new AppError(
+      404,
+      'Instructor no encontrado',
+      'INSTRUCTOR_NOT_FOUND'
+    );
+  }
+
+  return deleted;
 }

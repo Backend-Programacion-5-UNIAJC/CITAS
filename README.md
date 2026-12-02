@@ -1,100 +1,145 @@
 # CITAS — API de citas médicas
 
- API para administrar pacientes, especialidades y médicos para permitir la gestion  de citas médicas.
+Proyecto de Programación V para gestionar pacientes, doctores, especialidades y citas.
+Incluye el ejemplo académico de cursos e instructores.
+Estructura: Routes → Controller → Service → Repository → Prisma/PostgreSQL.
 
-## Requisitos
+**Equipo:** Karen Caicedo y Yoseph Orozco.
 
-- Node.js 20 o superior.
-- Git.
-- Postman para probar los endpoints.
+## Instalación y ejecución
 
-## Cómo correrlo
+Requisitos: Node.js 20 o superior y Docker Desktop abierto. Desde la carpeta `academia`:
 
-1. Clonar el repositorio:
+```bash
+npm install
+cp .env.example .env
+```
 
-   ```bash
-   git clone https://github.com/Backend-Programacion-5-UNIAJC/CITAS.git
-   ```
+Completar `DATABASE_URL`, `JWT_SECRET` y `PORT` en `.env`.
+Los datos de PostgreSQL local están en `docker-compose.yml`. Después ejecutar:
 
-2. Entrar en la carpeta del servidor:
+```bash
+docker compose up -d
+npx prisma migrate deploy
+npx prisma generate
+npx tsx prisma/seed.ts
+SEED_CITAS_PASSWORD='Clave123*' npm run seed:citas
+npm run dev
+```
 
-   ```bash
-   cd CITAS/academia
-   ```
+Comandos para Git Bash. El seed médico conserva las cuentas existentes.
+Las cuentas de demostración creadas con ese comando usan `Clave123*`:
 
-3. Instalar las dependencias:
+| Módulo | ADMIN | Otros roles |
+|---|---|---|
+| Citas | admin@citas.test | DOCTOR: laura@citas.test / joseph@citas.test; PACIENTE: ana@citas.test |
+| Academia | admin@academia.edu | INSTRUCTOR: williams@academia.edu / laura@academia.edu |
 
-   ```bash
-   npm install
-   ```
+## Documentación de la API
 
-4. Iniciar el servidor:
+Con el servidor corriendo (`npm run dev`):
 
-   ```bash
-   npm run dev
-   ```
+- **Citas médicas:** http://localhost:3000/api-docs/citas/
+- **Academia:** http://localhost:3000/api-docs/academia/
+- **API completa:** http://localhost:3000/api-docs/
+- **Contrato JSON completo:** http://localhost:3000/api-docs.json
+- Contratos separados: `/api-docs/citas.json` y `/api-docs/academia.json`.
 
-5. Abrir `http://localhost:3000/health`.
+### Cómo probar una ruta protegida
 
-   Respuesta esperada: **200 OK**.
+1. En Swagger CITAS, abrir `POST /auth-citas/login` → **Try it out**.
+2. Enviar `ana@citas.test` y la contraseña de demostración → **Execute**.
+3. Copiar el token real de la respuesta `200`, sin comillas.
+4. Pulsar **Authorize → bearerCitas**, pegar el token, aplicar y cerrar.
+5. Ejecutar `GET /auth-citas/me`: debe responder `200` sin mostrar la contraseña.
 
-   ```json
-   {
-     "status": "ok"
-   }
-   ```
+Para Academia usar `/auth/login` y `bearerAuth`. Los tokens de los dos módulos no se intercambian.
+El registro médico crea una cuenta PACIENTE y su perfil; ADMIN crea cuentas de doctores
+mediante `/auth-citas/doctores`. Los POST de `/pacientes` y `/doctores` crean perfiles sin login.
 
-## Endpoints
+### Evidencias
 
-Dirección base: `http://localhost:3000`.
+![Documentación de CITAS](docs/swagger/pagina.png)
 
-| Verbo | Ruta | Descripción | Éxito |
-|---|---|---|---|
-| GET | `/health` | Comprobar el funcionamiento de la API | 200 |
-| GET | `/pacientes` | Listar pacientes | 200 |
-| GET | `/pacientes/:id` | Consultar un paciente por ID | 200 |
-| POST | `/pacientes` | Crear un paciente | 201 |
-| PUT | `/pacientes/:id` | Actualizar un paciente | 200 |
-| DELETE | `/pacientes/:id` | Eliminar un paciente | 204 |
-| GET | `/especialidades` | Listar especialidades | 200 |
-| GET | `/especialidades/:id` | Consultar una especialidad por ID | 200 |
-| POST | `/especialidades` | Crear una especialidad | 201 |
-| PUT | `/especialidades/:id` | Actualizar una especialidad | 200 |
-| DELETE | `/especialidades/:id` | Eliminar una especialidad sin médicos asociados | 204 |
-| GET | `/doctores` | Listar doctores | 200 |
-| GET | `/doctores/:id` | Consultar un doctor por ID | 200 |
-| POST | `/doctores` | Crear un doctor | 201 |
-| PUT | `/doctores/:id` | Actualizar un doctor | 200 |
-| DELETE | `/doctores/:id` | Eliminar un doctor | 204 |
+[Login exitoso](docs/swagger/login.jpg) · [Ruta protegida](docs/swagger/protegida.png)
 
-## Equipo
+### Permisos médicos
 
-- **Karen Caicedo:** colaboradora del repositorio y revisora de Pull Requests.
-- **Yoseph Orozco:** colaborador del repositorio y revisor de Pull Requests.
-
-## Permisos de cursos e instructores
-
-Las escrituras requieren un token JWT válido.
-“Solo dueño” significa que el curso pertenece al instructor autenticado.
-
-| Endpoint | Público | ADMIN | INSTRUCTOR | STUDENT |
+| Operación | Público | ADMIN médico | DOCTOR | PACIENTE |
 |---|---|---|---|---|
-| GET /courses | Permitido | Permitido | Permitido | Permitido |
-| GET /courses/:id | Permitido | Permitido | Permitido | Permitido |
-| POST /courses | Denegado | Permitido | Permitido* | Denegado |
-| PUT /courses/:id | Denegado | Permitido | Solo dueño | Denegado |
-| DELETE /courses/:id | Denegado | Permitido | Solo dueño | Denegado |
-| GET /instructors | Permitido | Permitido | Permitido | Permitido |
-| GET /instructors/:id | Permitido | Permitido | Permitido | Permitido |
-| POST /instructors | Denegado | Permitido | Denegado | Denegado |
-| PUT /instructors/:id | Denegado | Permitido | Denegado | Denegado |
-| DELETE /instructors/:id | Denegado | Permitido | Denegado | Denegado |
+| Registro paciente y login | Permitido | Permitido | Permitido | Permitido |
+| Crear cuenta de doctor | Denegado | Permitido | Denegado | Denegado |
+| GET doctores/especialidades | Permitido | Permitido | Permitido | Permitido |
+| POST/DELETE doctores | Denegado | Permitido | Denegado | Denegado |
+| PUT doctores | Denegado | Permitido | Solo propio; sin cambiar especialidad | Denegado |
+| POST/PUT/DELETE especialidades | Denegado | Permitido | Denegado | Denegado |
+| GET pacientes | Denegado | Todos | Solo pacientes con citas asignadas | Solo propio |
+| POST/DELETE pacientes | Denegado | Permitido | Denegado | Denegado |
+| PUT pacientes | Denegado | Permitido | Denegado | Solo propio |
+| GET citas | Denegado | Todas | Solo propias | Solo propias |
+| POST citas | Denegado | Permitido | A su nombre | Denegado |
+| PUT/DELETE citas | Denegado | Permitido | Solo propias | Denegado |
 
-*El instructor debe tener su cuenta vinculada a un perfil de instructor.
+Las citas no pueden repetir doctor y fecha/hora de inicio, incluso si están canceladas.
+Un doctor solo modifica sus citas; un paciente consulta las propias.
 
-Sin token válido, las rutas protegidas responden 401.
-Sin el rol o la propiedad requerida, responden 403.
-Si el usuario supera los filtros de autenticación y rol, pero el curso
-que intenta editar o eliminar no existe, responden 404.
+### Permisos académicos
 
-La adaptación de estos permisos al módulo de citas médicas está realizando, pendiente de subir los cambio .
+| Operación | Público | ADMIN | INSTRUCTOR | STUDENT |
+|---|---|---|---|---|
+| GET cursos/instructores | Permitido | Permitido | Permitido | Permitido |
+| POST cursos | Denegado | Permitido | Con perfil vinculado | Denegado |
+| PUT/DELETE cursos | Denegado | Permitido | Solo dueño | Denegado |
+| POST/PUT/DELETE instructores | Denegado | Permitido | Denegado | Denegado |
+
+### Errores de la API
+
+Formato: `{ "error": { "code": "...", "message": "..." } }`.
+Los errores de validación pueden incluir `details` con los campos incorrectos.
+
+| HTTP | code | Cuándo |
+|---|---|---|
+| 400 | VALIDATION_ERROR | Body/ID inválido, actualización vacía o falta doctorId para ADMIN |
+| 400 | INVALID_JSON | JSON mal escrito |
+| 401 | TOKEN_MISSING | Falta Authorization Bearer |
+| 401 | TOKEN_INVALID | Token falso, vencido, de otro módulo o cuenta médica eliminada |
+| 401 | INVALID_CREDENTIALS | Email o contraseña incorrectos |
+| 403 | FORBIDDEN_ROLE | Rol sin permiso o doctor intenta cambiar su especialidad |
+| 403 | NOT_COURSE_OWNER | Instructor no dueño del curso |
+| 403 | NOT_PATIENT_OWNER | Sin permiso para ese paciente |
+| 403 | NOT_DOCTOR_OWNER | Doctor intenta editar otro perfil |
+| 403 | NOT_CITA_OWNER | Cuenta sin permiso sobre la cita |
+| 403 | INSTRUCTOR_PROFILE_REQUIRED | Falta perfil académico vinculado |
+| 403 | DOCTOR_PROFILE_REQUIRED | Falta perfil médico vinculado |
+| 404 | USER_NOT_FOUND | Cuenta inexistente |
+| 404 | COURSE_NOT_FOUND | Curso inexistente |
+| 404 | INSTRUCTOR_NOT_FOUND | Instructor inexistente |
+| 404 | PACIENTE_NOT_FOUND | Paciente inexistente |
+| 404 | DOCTOR_NOT_FOUND | Doctor inexistente |
+| 404 | ESPECIALIDAD_NOT_FOUND | Especialidad inexistente |
+| 404 | CITA_NOT_FOUND | Cita inexistente |
+| 404 | ROUTE_NOT_FOUND | Ruta inexistente |
+| 404 | NOT_FOUND | Registro desapareció durante una operación Prisma (P2025) |
+| 409 | EMAIL_TAKEN | Correo repetido en registro |
+| 409 | DUPLICATE | Otro valor único repetido (P2002) |
+| 409 | CITA_SLOT_TAKEN | Doctor ya tiene una cita en ese instante |
+| 409 | RELATION_CONFLICT | Referencia inválida o borrado con dependencias (P2003) |
+| 500 | INTERNAL_ERROR | Error inesperado; sin stack en producción |
+| 503 | DATABASE_UNAVAILABLE | No se puede conectar con la base |
+
+## Compilar y verificar
+
+Desde `academia`, detener el servidor de desarrollo antes de iniciar el compilado:
+
+```bash
+npm run build
+NODE_ENV=production npm start
+```
+
+Comprobar que `/api-docs` sigue funcionando. Conservar `src/routes` junto con `dist`,
+porque Swagger lee sus comentarios. `.env` y `dist/` están en `.gitignore`.
+
+En otra terminal, `npm run test:api` ejecuta pruebas con datos temporales sobre la base local.
+Colección Postman: [CITAS](docs/postman/CITAS.postman_collection.json).
+
+

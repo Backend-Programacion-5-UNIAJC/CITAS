@@ -20,7 +20,14 @@ export function create(data: PacienteInput) {
 
 export async function update(id: number, data: Partial<PacienteInput>) {
   try {
-    return await prisma.paciente.update({ where: { id }, data });
+    return await prisma.$transaction(async (tx) => {
+      const profile = await tx.paciente.update({ where: { id }, data });
+      if (profile.usuarioId !== null) {
+        await tx.usuarioCita.update({ where: { id: profile.usuarioId },
+          data: { name: profile.name, email: profile.email } });
+      }
+      return profile;
+    });
   } catch (error) {
     if (isNotFound(error)) {
       return null;
@@ -39,4 +46,17 @@ export async function remove(id: number): Promise<boolean> {
     }
     throw error;
   }
+}
+
+export function findByUsuarioId(usuarioId: number) {
+  return prisma.paciente.findUnique({ where: { usuarioId } });
+}
+
+export function findVisible(user: { id: number; role: string }) {
+  const where = user.role === 'ADMIN' ? {} : user.role === 'PACIENTE'
+    ? { usuarioId: user.id } : { citas: { some: { doctor: { usuarioId: user.id } } } };
+  return prisma.paciente.findMany({ where, orderBy: { id: 'asc' } });
+}
+export function doctorAtiende(pacienteId: number, usuarioId: number) {
+  return prisma.cita.findFirst({ where: { pacienteId, doctor: { usuarioId } }, select: { id: true } });
 }
