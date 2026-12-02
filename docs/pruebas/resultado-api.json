@@ -1,0 +1,320 @@
+{
+  "fecha": "2026-12-02T21:52:10.440Z",
+  "base": "http://localhost:3001",
+  "resultados": [
+    {
+      "prueba": "Contrato OpenAPI",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Salud",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Ruta inexistente",
+      "esperado": 404,
+      "obtenido": 404,
+      "code": "ROUTE_NOT_FOUND",
+      "ok": true
+    },
+    {
+      "prueba": "JSON mal escrito",
+      "esperado": 400,
+      "obtenido": 400,
+      "code": "INVALID_JSON",
+      "ok": true
+    },
+    {
+      "prueba": "Multiples campos invalidos",
+      "esperado": 400,
+      "obtenido": 400,
+      "code": "VALIDATION_ERROR",
+      "ok": true
+    },
+    {
+      "prueba": "Token medico ausente",
+      "esperado": 401,
+      "obtenido": 401,
+      "code": "TOKEN_MISSING",
+      "ok": true
+    },
+    {
+      "prueba": "Token medico falso",
+      "esperado": 401,
+      "obtenido": 401,
+      "code": "TOKEN_INVALID",
+      "ok": true
+    },
+    {
+      "prueba": "Login medico",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Login academico",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Token academico no sirve en citas",
+      "esperado": 401,
+      "obtenido": 401,
+      "code": "TOKEN_INVALID",
+      "ok": true
+    },
+    {
+      "prueba": "Token medico no sirve en academia",
+      "esperado": 401,
+      "obtenido": 401,
+      "code": "TOKEN_INVALID",
+      "ok": true
+    },
+    {
+      "prueba": "Crear especialidad",
+      "esperado": 201,
+      "obtenido": 201,
+      "ok": true
+    },
+    {
+      "prueba": "Registro medico descarta ADMIN",
+      "esperado": 201,
+      "obtenido": 201,
+      "ok": true
+    },
+    {
+      "prueba": "Segundo paciente",
+      "esperado": 201,
+      "obtenido": 201,
+      "ok": true
+    },
+    {
+      "prueba": "Login medico",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Login medico",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Correo repetido",
+      "esperado": 409,
+      "obtenido": 409,
+      "code": "EMAIL_TAKEN",
+      "ok": true
+    },
+    {
+      "prueba": "Paciente no crea doctor",
+      "esperado": 403,
+      "obtenido": 403,
+      "code": "FORBIDDEN_ROLE",
+      "ok": true
+    },
+    {
+      "prueba": "Crear cuenta doctor 0",
+      "esperado": 201,
+      "obtenido": 201,
+      "ok": true
+    },
+    {
+      "prueba": "Login medico",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Crear cuenta doctor 1",
+      "esperado": 201,
+      "obtenido": 201,
+      "ok": true
+    },
+    {
+      "prueba": "Login medico",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Paciente no lee perfil ajeno",
+      "esperado": 403,
+      "obtenido": 403,
+      "code": "NOT_PATIENT_OWNER",
+      "ok": true
+    },
+    {
+      "prueba": "Paciente modifica su perfil",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Cuenta sincronizada",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Doctor no modifica otro doctor",
+      "esperado": 403,
+      "obtenido": 403,
+      "code": "NOT_DOCTOR_OWNER",
+      "ok": true
+    },
+    {
+      "prueba": "Doctor no administra especialidades",
+      "esperado": 403,
+      "obtenido": 403,
+      "code": "FORBIDDEN_ROLE",
+      "ok": true
+    },
+    {
+      "prueba": "ID invalido",
+      "esperado": 400,
+      "obtenido": 400,
+      "code": "VALIDATION_ERROR",
+      "ok": true
+    },
+    {
+      "prueba": "Actualizacion vacia",
+      "esperado": 400,
+      "obtenido": 400,
+      "code": "VALIDATION_ERROR",
+      "ok": true
+    },
+    {
+      "prueba": "Recurso inexistente",
+      "esperado": 404,
+      "obtenido": 404,
+      "code": "DOCTOR_NOT_FOUND",
+      "ok": true
+    },
+    {
+      "prueba": "Relacion invalida",
+      "esperado": 409,
+      "obtenido": 409,
+      "code": "RELATION_CONFLICT",
+      "ok": true
+    },
+    {
+      "prueba": "Doctor crea cita a su nombre",
+      "esperado": 201,
+      "obtenido": 201,
+      "ok": true
+    },
+    {
+      "prueba": "Horario duplicado",
+      "esperado": 409,
+      "obtenido": 409,
+      "code": "CITA_SLOT_TAKEN",
+      "ok": true
+    },
+    {
+      "prueba": "Paciente no crea citas",
+      "esperado": 403,
+      "obtenido": 403,
+      "code": "FORBIDDEN_ROLE",
+      "ok": true
+    },
+    {
+      "prueba": "Paciente ve su cita",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Otro paciente no ve cita",
+      "esperado": 403,
+      "obtenido": 403,
+      "code": "NOT_CITA_OWNER",
+      "ok": true
+    },
+    {
+      "prueba": "Lista filtrada de otro doctor",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Otro doctor no edita cita",
+      "esperado": 403,
+      "obtenido": 403,
+      "code": "NOT_CITA_OWNER",
+      "ok": true
+    },
+    {
+      "prueba": "Otro doctor no elimina cita",
+      "esperado": 403,
+      "obtenido": 403,
+      "code": "NOT_CITA_OWNER",
+      "ok": true
+    },
+    {
+      "prueba": "Doctor atiende paciente",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "Dueño edita cita",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "prueba": "No eliminar especialidad con doctores",
+      "esperado": 409,
+      "obtenido": 409,
+      "code": "RELATION_CONFLICT",
+      "ok": true
+    },
+    {
+      "prueba": "No eliminar paciente con citas",
+      "esperado": 409,
+      "obtenido": 409,
+      "code": "RELATION_CONFLICT",
+      "ok": true
+    },
+    {
+      "prueba": "Dueño elimina cita",
+      "esperado": 204,
+      "obtenido": 204,
+      "ok": true
+    },
+    {
+      "prueba": "Cita eliminada",
+      "esperado": 404,
+      "obtenido": 404,
+      "code": "CITA_NOT_FOUND",
+      "ok": true
+    },
+    {
+      "prueba": "Academia convierte capacity texto",
+      "esperado": 201,
+      "obtenido": 201,
+      "ok": true
+    },
+    {
+      "prueba": "Academia capacity invalida",
+      "esperado": 400,
+      "obtenido": 400,
+      "code": "VALIDATION_ERROR",
+      "ok": true
+    },
+    {
+      "prueba": "Academia correo invalido",
+      "esperado": 400,
+      "obtenido": 400,
+      "code": "VALIDATION_ERROR",
+      "ok": true
+    }
+  ]
+}

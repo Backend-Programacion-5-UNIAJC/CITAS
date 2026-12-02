@@ -1,9 +1,8 @@
-
 import * as courseRepository from '../repositories/course.repository';
 import { AuthUser } from '../models/user.model';
 import { CourseInput } from '../models/course.model';
 import * as instructorRepository from '../repositories/instructor.repository';
-
+import { AppError } from '../errors/app-error';
 
 
 export async function listCourses() {
@@ -11,7 +10,17 @@ export async function listCourses() {
 }
 
 export async function findCourseById(id: number) {
-  return courseRepository.findById(id);
+  const course = await courseRepository.findById(id);
+
+  if (!course) {
+    throw new AppError(
+      404,
+      'Curso no encontrado',
+      'COURSE_NOT_FOUND'
+    );
+  }
+
+  return course;
 }
 
 export async function createCourse(data: CourseInput, user: AuthUser) {
@@ -19,7 +28,11 @@ export async function createCourse(data: CourseInput, user: AuthUser) {
     const instructor = await instructorRepository.findByUserId(user.id);
 
     if (!instructor) {
-      throw new Error('FORBIDDEN');
+      throw new AppError(
+        403,
+        'Tu usuario no tiene un perfil de instructor vinculado',
+        'INSTRUCTOR_PROFILE_REQUIRED'
+      );
     }
 
     data.instructorId = instructor.id;
@@ -44,29 +57,34 @@ export async function updateCourseAsOwner(
   user: AuthUser,
   data: Partial<CourseInput>
 ) {
-  const course = await courseRepository.findWithOwner(id);
-
-  if (!course) {
-    throw new Error('NOT_FOUND');
-  }
-
-  if (user.role !== 'ADMIN' && course.instructor?.userId !== user.id) {
-    throw new Error('FORBIDDEN');
-  }
+  await assertOwner(id, user);
 
   return courseRepository.update(id, data);
 }
+export async function deleteCourseAsOwner(
+  id: number,
+  user: AuthUser
+) {
+  await assertOwner(id, user);
 
-export async function deleteCourseAsOwner(id: number, user: AuthUser) {
+  return courseRepository.remove(id);
+}
+async function assertOwner(id: number, user: AuthUser) {
   const course = await courseRepository.findWithOwner(id);
 
   if (!course) {
-    throw new Error('NOT_FOUND');
+    throw new AppError(
+      404,
+      'Curso no encontrado',
+      'COURSE_NOT_FOUND'
+    );
   }
 
   if (user.role !== 'ADMIN' && course.instructor?.userId !== user.id) {
-    throw new Error('FORBIDDEN');
+    throw new AppError(
+      403,
+      'Solo el instructor dueño o un administrador pueden modificarlo',
+      'NOT_COURSE_OWNER'
+    );
   }
-
-  return courseRepository.remove(id);
 }

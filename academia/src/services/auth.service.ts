@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import * as userRepository from '../repositories/user.repository';
 import { AuthUser, RegisterInput } from '../models/user.model';
+import { AppError } from '../errors/app-error';
 
 function getSecret(): string {
   const secret = process.env.JWT_SECRET;
@@ -13,47 +14,72 @@ function getSecret(): string {
   return secret;
 }
 
-export async function register({ name, email, password }: RegisterInput) {
+export async function register({
+  name,
+  email,
+  password
+}: RegisterInput) {
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  return userRepository.create({
+  const user = await userRepository.create({
     name,
     email,
     password: hashedPassword,
     role: 'STUDENT'
   });
-}
 
+  if (!user) {
+    throw new AppError(
+      409,
+      'El email ya esta registrado',
+      'EMAIL_TAKEN'
+    );
+  }
+
+  return user;
+}
 export async function login(email: string, password: string) {
   const user = await userRepository.findByEmail(email);
 
-  if (!user) {
-    return null;
+  const isValid = user
+    ? await bcrypt.compare(password, user.password)
+    : false;
+
+  if (!user || !isValid) {
+    throw new AppError(
+      401,
+      'Credenciales invalidas',
+      'INVALID_CREDENTIALS'
+    );
   }
 
-  const isValid = await bcrypt.compare(password, user.password);
-
-  if (!isValid) {
-    return null;
-  }
-
-  const payload = {
+  const payload: AuthUser = {
     id: user.id,
     role: user.role
   };
 
   return jwt.sign(payload, getSecret(), {
     algorithm: 'HS256',
-    expiresIn: '2h'
+    expiresIn: '2h', audience: 'academia'
   });
 }
 
 export function verifyToken(token: string): AuthUser {
   return jwt.verify(token, getSecret(), {
-    algorithms: ['HS256']
+    algorithms: ['HS256'], audience: 'academia'
   }) as AuthUser;
 }
 
 export async function getProfile(id: number) {
-  return userRepository.findById(id);
+  const user = await userRepository.findById(id);
+
+  if (!user) {
+    throw new AppError(
+      404,
+      'Usuario no encontrado',
+      'USER_NOT_FOUND'
+    );
+  }
+
+  return user;
 }

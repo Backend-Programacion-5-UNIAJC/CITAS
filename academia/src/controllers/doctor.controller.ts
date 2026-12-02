@@ -1,55 +1,19 @@
-import type { Request, Response } from "express";
-import * as doctorService from "../services/doctor.service";
-
-export async function getAllDoctores(req: Request, res: Response) {
-  res.status(200).json(await doctorService.listDoctores());
+import { Response } from 'express';
+import { AuthCitaRequest } from '../middleware/auth-cita.middleware';
+import * as service from '../services/doctor.service';
+export async function getAllDoctores(req: AuthCitaRequest, res: Response) {
+  res.json(await service.listDoctores());
 }
-
-export async function getDoctorById(req: Request, res: Response) {
-  const doctor = await doctorService.findDoctorById(Number(req.params.id));
-
-  if (!doctor) {
-    return res.status(404).json({ error: "Doctor no encontrado" });
-  }
-
-  res.status(200).json(doctor);
+export async function getDoctorById(req: AuthCitaRequest, res: Response) {
+  res.json(await service.findDoctorById(Number(req.params.id)));
 }
-
-export async function createDoctor(req: Request, res: Response) {
-  const { name, email, especialidadId } = req.body ?? {};
-
-
-  const doctor = await doctorService.createDoctor({
-    name,
-    email,
-    especialidadId
-  });
-
-  res.status(201).json(doctor);
+export async function createDoctor(req: AuthCitaRequest, res: Response) {
+  res.status(201).json(await service.createDoctor(req.body));
 }
-
-export async function updateDoctor(req: Request, res: Response) {
-  const { name, email, especialidadId } = req.body ?? {};
-
-  const doctor = await doctorService.updateDoctor(Number(req.params.id), {
-    name,
-    email,
-    especialidadId
-  });
-
-  if (!doctor) {
-    return res.status(404).json({ error: "Doctor no encontrado" });
-  }
-
-  res.status(200).json(doctor);
+export async function updateDoctor(req: AuthCitaRequest, res: Response) {
+  res.json(await service.updateDoctor(Number(req.params.id), req.body, req.usuarioCita!));
 }
-
-export async function deleteDoctor(req: Request, res: Response) {
-  const deleted = await doctorService.deleteDoctor(Number(req.params.id));
-
-  if (!deleted) {
-    return res.status(404).json({ error: "Doctor no encontrado" });
-  }
-
+export async function deleteDoctor(req: AuthCitaRequest, res: Response) {
+  await service.deleteDoctor(Number(req.params.id));
   res.status(204).send();
 }

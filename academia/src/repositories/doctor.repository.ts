@@ -20,7 +20,14 @@ export function create(data: DoctorInput) {
 
 export async function update(id: number, data: Partial<DoctorInput>) {
   try {
-    return await prisma.doctor.update({ where: { id }, data });
+    return await prisma.$transaction(async (tx) => {
+      const profile = await tx.doctor.update({ where: { id }, data });
+      if (profile.usuarioId !== null) {
+        await tx.usuarioCita.update({ where: { id: profile.usuarioId },
+          data: { name: profile.name, email: profile.email } });
+      }
+      return profile;
+    });
   } catch (error) {
     if (isNotFound(error)) {
       return null;
@@ -39,4 +46,8 @@ export async function remove(id: number): Promise<boolean> {
     }
     throw error;
   }
+}
+
+export function findByUsuarioId(usuarioId: number) {
+  return prisma.doctor.findUnique({ where: { usuarioId } });
 }
