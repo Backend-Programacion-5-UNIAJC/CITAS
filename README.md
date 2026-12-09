@@ -5,8 +5,9 @@ API para gestionar pacientes, doctores, especialidades y citas médicas.
 **Problema que resuelve:** evita conflictos de agenda y controla quién puede consultar, crear o modificar información según su rol y propietario.
 
 - Repositorio: https://github.com/Backend-Programacion-5-UNIAJC/CITAS
-- URL pública: pendiente de despliegue
-- Swagger citas: http://localhost:3000/api-docs/citas/
+- URL pública: - URL pública: https://citas-medicas-api-lgqj.onrender.com
+- Swagger citas: https://citas-medicas-api-lgqj.onrender.com/api-docs/citas/
+- Health: https://citas-medicas-api-lgqj.onrender.com/health
 - Frontend: carpeta [frontend](frontend)
 
 | Integrante | GitHub | Qué hizo |
@@ -152,6 +153,19 @@ python -m http.server 5500
 Abra `http://localhost:5500`. Permite iniciar sesión, consultar citas y guardar una cita.
 
 ## Despliegue
+
+La API está desplegada en Render.
+
+- **URL pública de la API:** https://citas-medicas-api-lgqj.onrender.com
+- **Estado:** https://citas-medicas-api-lgqj.onrender.com/health
+- **Swagger de citas:** https://citas-medicas-api-lgqj.onrender.com/api-docs/citas/
+- **Swagger académico:** https://citas-medicas-api-lgqj.onrender.com/api-docs/academia/
+
+La API usa PostgreSQL en Render y aplica las migraciones de Prisma durante el despliegue. El frontend está en la carpeta `frontend/` y puede ejecutarse localmente con Live Server o con:
+
+```bash
+cd frontend
+python -m http.server 5500
 
 
 
