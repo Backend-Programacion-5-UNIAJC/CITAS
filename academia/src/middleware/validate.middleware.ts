@@ -4,7 +4,7 @@ import { AppError } from '../errors/app-error';
 
 export function validate(
   schema: ZodType,
-  source: 'body' | 'params' = 'body'
+  source: 'body' | 'params' | 'query' = 'body'
 ) {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req[source] ?? {});
@@ -27,6 +27,8 @@ export function validate(
 
     if (source === 'body') {
       req.body = result.data;
+    } else if (source === 'query') {
+      Object.assign(req.query, result.data);
     }
 
     next();

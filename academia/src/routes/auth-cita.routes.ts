@@ -5,6 +5,7 @@ import { validate } from '../middleware/validate.middleware';
 import { idParamSchema } from '../schemas/common.schema';
 import { loginSchema } from '../schemas/auth.schema';
 import { registerPacienteSchema, registerDoctorSchema } from '../schemas/auth-cita.schema';
+import { loginLimiter } from '../middleware/rate-limit.middleware';
 
 const router = Router();
 
@@ -68,7 +69,7 @@ router.post('/register', validate(registerPacienteSchema), controller.register);
  *       '503':
  *         $ref: '#/components/responses/DatabaseUnavailable'
  */
-router.post('/login', validate(loginSchema), controller.login);
+router.post('/login', loginLimiter, validate(loginSchema), controller.login);
 
 /**
  * @swagger

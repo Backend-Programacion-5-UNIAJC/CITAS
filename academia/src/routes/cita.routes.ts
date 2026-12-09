@@ -3,7 +3,7 @@ import * as controller from '../controllers/cita.controller';
 import { requireAuthCita, requireRoleCita } from '../middleware/auth-cita.middleware';
 import { validate } from '../middleware/validate.middleware';
 import { idParamSchema } from '../schemas/common.schema';
-import { createCitaSchema, updateCitaSchema } from '../schemas/cita.schema';
+import { createCitaSchema, updateCitaSchema, listCitasSchema } from '../schemas/cita.schema';
 
 const router = Router();
 
@@ -35,7 +35,7 @@ const router = Router();
  *       '503':
  *         $ref: '#/components/responses/DatabaseUnavailable'
  */
-router.get('/', requireAuthCita, controller.getAllCitas);
+router.get('/', requireAuthCita, validate(listCitasSchema, 'query'), controller.getAllCitas);
 
 /**
  * @swagger

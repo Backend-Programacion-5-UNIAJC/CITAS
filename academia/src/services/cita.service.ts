@@ -11,7 +11,7 @@ function conflict(error: unknown): never {
   }
   throw error;
 }
-export function listCitas(user: AuthUsuarioCita) { return repository.findAll(user); }
+export function listCitas(user: AuthUsuarioCita, query: { search?: string; status?: 'PROGRAMADA' | 'CANCELADA' | 'COMPLETADA'; page: number; limit: number }) { return repository.findAll(user, query); }
 async function assertOwner(id: number, user: AuthUsuarioCita, write = false) {
   const cita = await repository.findWithOwner(id);
   if (!cita) throw new AppError(404, 'Cita no encontrada', 'CITA_NOT_FOUND');

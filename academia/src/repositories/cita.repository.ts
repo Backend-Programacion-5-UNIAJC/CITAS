@@ -1,10 +1,16 @@
 import { prisma } from '../lib/prisma';
 import { AuthUsuarioCita } from '../models/usuario-cita.model';
 import { UpdateCitaInput } from '../models/cita.model';
-export function findAll(user: AuthUsuarioCita) {
+export function findAll(user: AuthUsuarioCita, query: { search?: string; status?: 'PROGRAMADA' | 'CANCELADA' | 'COMPLETADA'; page: number; limit: number }) {
   const where = user.role === 'ADMIN' ? {} : user.role === 'DOCTOR'
     ? { doctor: { usuarioId: user.id } } : { paciente: { usuarioId: user.id } };
-  return prisma.cita.findMany({ where, orderBy: { fechaHora: 'asc' } });
+  const filters = { ...where, ...(query.status ? { status: query.status } : {}), ...(query.search ? {
+    OR: [{ doctor: { name: { contains: query.search, mode: 'insensitive' as const } } }, { paciente: { name: { contains: query.search, mode: 'insensitive' as const } } }]
+  } : {}) };
+  return Promise.all([
+    prisma.cita.findMany({ where: filters, orderBy: { fechaHora: 'asc' }, skip: (query.page - 1) * query.limit, take: query.limit, include: { doctor: true, paciente: true } }),
+    prisma.cita.count({ where: filters })
+  ]);
 }
 export function findById(id: number) { return prisma.cita.findUnique({ where: { id } }); }
 export function findWithOwner(id: number) {
